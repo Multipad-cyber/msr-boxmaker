@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>msr-boxmaker</title>
+    <meta name="description" content="Design finger-jointed laser-cut boxes in 3D and export the cut files. AI assistants: this page contains a guide to building a box with a link or with window.boxmaker; it is also at ./llms.txt." />
+    <link rel="alternate" type="text/plain" href="./llms.txt" title="Guide for AI assistants" />
+    <script>document.documentElement.classList.add("app-runs");</script>
+    <style>.app-runs #assistant-guide { display: none; } #assistant-guide { max-width: 90ch; margin: 2em auto; padding: 0 1em; white-space: pre-wrap; font: 14px/1.5 ui-monospace, monospace; }</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <pre id="assistant-guide"><!-- guide --></pre>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

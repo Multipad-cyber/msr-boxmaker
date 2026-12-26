@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="288mm" height="150mm" viewBox="0 0 288 150">
+  <g inkscape:groupmode="layer" inkscape:label="Labels (score)">
+    <path d="M9 12 L9 9 L11 9 L11 10.5 L9 10.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M9.75 10.5 L11 12" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M13.75 9 L11.75 9 L11.75 10.5 L13.75 10.5 L13.75 12 L11.75 12" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M45.85 12.4 L45.85 9.4 L47.85 9.4 L47.85 10.9 L45.85 10.9" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M46.6 10.9 L47.85 12.4" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M48.6 9.4 L50.6 9.4 L50.6 12.4 L48.6 12.4 L48.6 9.4" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M48.6 10.9 L50.6 10.9" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M41.9 49.4 L41.9 46.4 L43.9 46.4 L43.9 47.9 L41.9 47.9" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M42.65 47.9 L43.9 49.4" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M45.15 46.9 L45.65 46.4 L45.65 49.4" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M47.4 46.4 L49.4 46.4 L49.4 47.9 L47.4 47.9 L47.4 49.4 L49.4 49.4" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M11.8 48.2 L11.8 45.2 L13.8 45.2 L13.8 46.7 L11.8 46.7" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M12.55 46.7 L13.8 48.2" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M15.05 45.7 L15.55 45.2 L15.55 48.2" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M19.3 45.2 L17.3 45.2 L17.3 48.2 L19.3 48.2 L19.3 46.7 L17.3 46.7" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M67 18 L67 13 L70.333 13 L70.333 15.5 L67 15.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M68.25 15.5 L70.333 18" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M71.583 13 L74.917 13 L74.917 15.5 L71.583 15.5 L71.583 18 L74.917 18" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M76.167 13 L79.5 13 L79.5 18 L76.167 18 L76.167 13" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M117 19.5 L117 14.5 L120.333 14.5 L120.333 17 L117 17" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M118.25 17 L120.333 19.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M121.583 14.5 L124.917 14.5 L124.917 17 L121.583 17 L121.583 19.5 L124.917 19.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M129.5 14.5 L126.167 14.5 L126.167 17 L129.5 17 L129.5 19.5 L126.167 19.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M115.5 74 L115.5 69 L118.833 69 L118.833 71.5 L115.5 71.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M116.75 71.5 L118.833 74" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M120.083 69 L123.417 69 L123.417 74 L120.083 74" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M120.083 71.5 L123.417 71.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M124.667 69 L128 69 L128 74 L124.667 74 L124.667 69" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M71.5 72.5 L71.5 67.5 L74.833 67.5 L74.833 70 L71.5 70" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M72.75 70 L74.833 72.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M76.083 67.5 L79.417 67.5 L79.417 72.5 L76.083 72.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M76.083 70 L79.417 70" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M84 67.5 L80.667 67.5 L80.667 70 L84 70 L84 72.5 L80.667 72.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M157 24 L157 19 L160.333 19 L160.333 21.5 L157 21.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M158.25 21.5 L160.333 24" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M161.583 19 L161.583 21.5 L164.917 21.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M164.917 19 L164.917 24" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M166.167 19 L169.5 19 L169.5 24 L166.167 24 L166.167 19" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M253.5 27 L253.5 22 L256.833 22 L256.833 24.5 L253.5 24.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M254.75 24.5 L256.833 27" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M261.417 22 L258.083 22 L258.083 24.5 L261.417 24.5 L261.417 27 L258.083 27" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M262.667 22 L266 22 L266 27 L262.667 27 L262.667 22" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M250.5 125 L250.5 120 L253.833 120 L253.833 122.5 L250.5 122.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M251.75 122.5 L253.833 125" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M258.417 120 L255.083 120 L255.083 125 L258.417 125 L258.417 122.5 L255.083 122.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M259.667 120 L263 120 L263 125 L259.667 125 L259.667 120" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M166 122 L166 117 L169.333 117 L169.333 119.5 L166 119.5" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M167.25 119.5 L169.333 122" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M170.583 117 L173.917 117 L173.917 122" fill="none" stroke="#00e000" stroke-width="0.1"/>
+    <path d="M175.167 117 L178.5 117 L178.5 122 L175.167 122 L175.167 117" fill="none" stroke="#00e000" stroke-width="0.1"/>
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="Cut">
+    <path d="M10 5 H47 A8 8 0 0 1 55 13 V43 A12 12 0 0 1 43 55 H21 A16 16 0 0 1 5 39 V10 A5 5 0 0 1 10 5 Z" fill="none" stroke="#000000" stroke-width="0.1"/>
+    <path d="M33 30 A3 3 0 1 1 27 30 A3 3 0 1 1 33 30 Z" fill="none" stroke="#000000" stroke-width="0.1"/>
+    <path d="M79 5 H114 A25 25 0 0 1 139 30 V55 A30 30 0 0 1 109 85 H94 A35 35 0 0 1 59 50 V25 A20 20 0 0 1 79 5 Z" fill="none" stroke="#000000" stroke-width="0.1"/>
+    <path d="M102 45 A3 3 0 1 1 96 45 A3 3 0 1 1 102 45 Z" fill="none" stroke="#000000" stroke-width="0.1"/>
+    <path d="M183 5 H233 A50 50 0 0 1 283 55 V85 A60 60 0 0 1 223 145 H213 A70 70 0 0 1 143 75 V45 A40 40 0 0 1 183 5 Z" fill="none" stroke="#000000" stroke-width="0.1"/>
+    <path d="M216 75 A3 3 0 1 1 210 75 A3 3 0 1 1 216 75 Z" fill="none" stroke="#000000" stroke-width="0.1"/>
+  </g>
+</svg>

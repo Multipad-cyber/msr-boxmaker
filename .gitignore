@@ -1,0 +1,8 @@
+node_modules/
+dist/
+reference/
+promo-film/
+.DS_Store
+*.log
+tools/flex-fem/.venv/
+tools/flex-fem/runs/

@@ -1,0 +1,14 @@
+{
+  "name": "msr-boxmaker",
+  "version": "1.2.0",
+  "private": true,
+  "license": "MIT",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @boxmaker/web",
+    "build": "npm run build -w @boxmaker/web",
+    "test": "npm test -w @boxmaker/core",
+    "typecheck": "tsc -p packages/core && tsc -p apps/web --noEmit",
+    "test:motion": "npm run test:motion -w @boxmaker/core"
+  }
+}

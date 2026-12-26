@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamp shade – ribs that share their cuts</title>
+<style>
+:root {
+  --bg: #f4f5f7; --panel: #fff; --line: #e1e4ea; --text: #1d2330; --muted: #687187;
+  --accent: #2563eb; --warn: #9a5b00; --warn-bg: #fff6e5; --err: #b42318; --err-bg: #fdecea;
+  --wood: #dcb98f; --wood-line: #8a5a2b; --ring: #3f6fd8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--bg); display: grid; grid-template-rows: auto 1fr; }
+header { display: flex; align-items: baseline; gap: 12px; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0; }
+header p { margin: 0; color: var(--muted); }
+main { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; }
+aside { overflow: auto; padding: 6px 14px 40px; background: var(--panel); border-right: 1px solid var(--line); }
+aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 8px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.row > span { flex: 1; }
+.row input[type=number] { width: 84px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; text-align: right; }
+.row small { color: var(--muted); width: 26px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 4px 0 8px; }
+.presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.presets button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: 12px system-ui, sans-serif; color: var(--text); cursor: pointer; }
+.presets button:hover { border-color: var(--accent); }
+.presets svg { width: 40px; height: 40px; }
+.presets path { fill: var(--wood); stroke: var(--wood-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+button.small { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+button.small:hover { border-color: var(--accent); color: var(--accent); }
+.status { font-size: 13px; margin: 6px 0; padding: 6px 8px; border-radius: 6px; }
+.status.ok { background: #e7f6ec; color: #166534; }
+.status.leak { background: var(--warn-bg); color: var(--warn); }
+.status:empty { display: none; }
+button.small:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+.msg.note { background: #eef3fd; color: #27467f; }
+.ring-row { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.ring-row span { flex: 1; }
+.ring-row input { width: 70px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; text-align: right; }
+.ring-row button { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+.work { overflow: auto; padding: 12px; display: grid; gap: 12px; align-content: start; }
+.views { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; height: 58vh; min-height: 380px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; position: relative; overflow: hidden; }
+.card .title { position: absolute; left: 12px; top: 8px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.card .tools { position: absolute; right: 8px; top: 6px; display: flex; gap: 6px; }
+.card .tools button { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.9); font: 12px system-ui, sans-serif; cursor: pointer; }
+.card .tools button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+#side { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+#gl { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#gl:active { cursor: grabbing; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12.5px; }
+.stat .good { color: #15803d; font-weight: 600; }
+.msgs { display: grid; gap: 6px; }
+.msg { padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+.msg.warn { background: var(--warn-bg); color: var(--warn); }
+.msg.err { background: var(--err-bg); color: var(--err); }
+.sheets { display: flex; flex-wrap: wrap; gap: 12px; }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px 10px; }
+.sheet header { all: unset; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 13px; }
+.sheet svg { display: block; background: #fbfaf7; border: 1px solid var(--line); }
+.sheet path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 1; }
+.sheet path.ribs { stroke: var(--wood-line); }
+.sheet path.ring { stroke: var(--ring); }
+.sheet path.jig { stroke: #7a8396; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lamp shade</h1>
+  <p>Ribs nested so that every cut is the edge of two ribs: N ribs take N + 1 cut lines instead of 2N.</p>
+</header>
+<main>
+  <aside>
+    <h2>Shape</h2>
+    <div class="presets" id="presets"></div>
+    <p class="hint">Drag the points in the outline; double-click to add a point or take one away. The square at the top sets the stem.</p>
+    <label class="row"><span>Stem</span><input type="number" data-k="stem" min="0" max="400" step="1"><small>mm</small></label>
+
+    <h2>Ribs</h2>
+    <label class="row"><span>Number of ribs</span><input type="number" data-k="ribs" min="3" max="200" step="1"><small></small></label>
+    <label class="row"><span>Narrowest width</span><input type="number" data-k="minWidth" min="1" max="60" step="0.5"><small>mm</small></label>
+    <p class="hint" id="ribInfo"></p>
+    <p class="status" id="stemStatus"></p>
+    <button class="small" id="closeStem" type="button">Close the stem</button>
+
+    <h2>Material</h2>
+    <label class="row"><span>Thickness</span><input type="number" data-k="thickness" min="0.5" max="12" step="0.1"><small>mm</small></label>
+    <label class="row"><span>Kerf</span><input type="number" data-k="kerf" min="0" max="1" step="0.01"><small>mm</small></label>
+    <label class="row"><span>Play in slots</span><input type="number" data-k="play" min="-0.5" max="1" step="0.05"><small>mm</small></label>
+
+    <h2>Light</h2>
+    <p class="hint">The bulb hangs from the top ring, inside the stem. Where the ribs touch, the stem is a closed tube: no direct light gets out sideways, only down into the shade. The dashed lines show the shallowest direct light. LED bulbs only: the stem is a closed wooden tube round the bulb.</p>
+    <label class="row"><span>Bulb Ø</span><input type="number" data-k="bulb.d" min="4" max="300" step="1"><small>mm</small></label>
+    <label class="row"><span>Bulb length below the ring</span><input type="number" data-k="bulb.len" min="10" max="600" step="1"><small>mm</small></label>
+    <label class="row"><span>Lamp holder hole Ø</span><input type="number" data-k="holeD" min="4" max="200" step="0.5"><small>mm</small></label>
+    <p class="hint">The top ring takes the lamp holder: measure its thread (E27 with a shade ring is usually about 40 mm, E14 about 29 mm).</p>
+
+    <h2>Rings</h2>
+    <p class="hint">Every ring is notched on its rim, one notch per rib, and every rib has a slot from its inside edge where a ring crosses it. They lock together: the rib's wood above and below the ring hooks over and under it.</p>
+    <label class="row"><span>Slot depth in the rib</span><input type="number" data-k="share" min="15" max="85" step="5"><small>%</small></label>
+    <label class="row"><span>Rib beyond end rings</span><input type="number" data-k="foot" min="1.5" max="40" step="0.5"><small>mm</small></label>
+    <label class="row"><span>Ring band</span><input type="number" data-k="band" min="3" max="60" step="1"><small>mm</small></label>
+    <div id="ringList"></div>
+    <button class="small" id="addRing" type="button">+ Ring</button>
+    <p class="hint">Collars are plain rings slid down over the stem from the top. They hold the ribs together from outside; one left unplaced stops where the stem starts to widen.</p>
+    <div id="collarList"></div>
+    <button class="small" id="addCollar" type="button">+ Collar</button>
+    <label class="row"><span>Collar band</span><input type="number" data-k="collar.band" min="2" max="60" step="0.5"><small>mm</small></label>
+    <label class="row"><span>Collar play</span><input type="number" data-k="collar.play" min="0" max="3" step="0.05"><small>mm</small></label>
+
+    <h2>Assembly jig</h2>
+    <label class="row"><span>Make a jig</span><input type="checkbox" data-k="jig.on"></label>
+    <p class="hint">A ring with open slots that holds the ribs evenly while the glue sets. It sits where the shade narrows toward one end and slides off that way; drag it in the outline.</p>
+    <label class="row"><span>Height</span><input type="number" data-k="jig.z" data-optional="1" step="1" id="jigZ"><small>mm</small></label>
+    <label class="row"><span>Band</span><input type="number" data-k="jig.band" min="5" max="60" step="1"><small>mm</small></label>
+    <label class="row"><span>Play</span><input type="number" data-k="jig.play" min="0" max="2" step="0.1"><small>mm</small></label>
+
+    <h2>Sheet &amp; laser</h2>
+    <label class="row"><span>Sheet width</span><input type="number" data-k="sheet.w" min="100" max="3000" step="10"><small>mm</small></label>
+    <label class="row"><span>Sheet height</span><input type="number" data-k="sheet.h" min="100" max="3000" step="10"><small>mm</small></label>
+    <label class="row"><span>Margin</span><input type="number" data-k="sheet.margin" min="0" max="50" step="1"><small>mm</small></label>
+    <label class="row"><span>Gap between parts</span><input type="number" data-k="sheet.gap" min="0" max="50" step="0.5"><small>mm</small></label>
+    <label class="row"><span>Cutting speed</span><input type="number" data-k="speed" min="0.5" max="500" step="0.5"><small>mm/s</small></label>
+    <p><button class="small" id="reset" type="button">Start over</button></p>
+  </aside>
+
+  <section class="work">
+    <div class="views">
+      <div class="card">
+        <svg id="side"></svg>
+        <div class="title">Outline · one rib, cut through</div>
+      </div>
+      <div class="card">
+        <canvas id="gl"></canvas>
+        <div class="title">Drag to turn, scroll to zoom</div>
+        <div class="tools">
+          <button type="button" id="tLight">Light on</button>
+          <button type="button" id="tJig">Show jig</button>
+          <button type="button" id="tView">Reset view</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="sheets" id="sheets"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+// ============================================================= small maths
+const DEG = Math.PI / 180;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const len = (a) => Math.hypot(a[0], a[1]);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "–");
+
+// ============================================================= the outline
+// Points are (r, z): distance from the lamp's axis and height, in mm, bottom
+// first. A centripetal Catmull-Rom spline runs through them, written as cubic
+// Béziers so the cut file gets smooth curves; a straight stem may follow.
+const PRESETS = {
+  bulb:    { label: "Bulb",    points: [[92, 0], [150, 110], [112, 205], [45, 245], [28, 268]], stem: 125 },
+  bell:    { label: "Bell",    points: [[160, 0], [125, 25], [100, 90], [92, 170], [62, 232], [28, 262]], stem: 120 },
+  cone:    { label: "Cone",    points: [[140, 0], [50, 205], [28, 240]], stem: 120 },
+  lantern: { label: "Lantern", points: [[115, 0], [118, 165], [70, 225], [28, 250]], stem: 120 },
+  saucer:  { label: "Saucer",  points: [[185, 0], [170, 45], [90, 100], [28, 135]], stem: 120 },
+};
+
+function crBezier(P0, P1, P2, P3) {
+  const d = (a, b) => Math.max(Math.sqrt(len(sub(b, a))), 1e-4);
+  const t01 = d(P0, P1), t12 = d(P1, P2), t23 = d(P2, P3);
+  const m1 = [0, 1].map((i) => ((P1[i] - P0[i]) / t01 - (P2[i] - P0[i]) / (t01 + t12) + (P2[i] - P1[i]) / t12) * t12);
+  const m2 = [0, 1].map((i) => ((P2[i] - P1[i]) / t12 - (P3[i] - P1[i]) / (t12 + t23) + (P3[i] - P2[i]) / t23) * t12);
+  return [P1, add(P1, mul(m1, 1 / 3)), sub(P2, mul(m2, 1 / 3)), P2];
+}
+
+function buildProfile(points, stem) {
+  const P = points.map((p) => [p[0], p[1]]);
+  const n = P.length;
+  const ext = [sub(mul(P[0], 2), P[1]), ...P, sub(mul(P[n - 1], 2), P[n - 2])];
+  const segs = [];
+  for (let i = 0; i < n - 1; i++) segs.push(crBezier(ext[i], ext[i + 1], ext[i + 2], ext[i + 3]));
+  if (stem > 0.5) {
+    // The curve turns straight up into the stem.
+    const last = segs[segs.length - 1], e = last[3];
+    const h = Math.max(len(sub(last[2], e)), 1);
+    last[2] = [e[0], e[1] - h];
+    segs.push([e, [e[0], e[1] + stem / 3], [e[0], e[1] + (2 * stem) / 3], [e[0], e[1] + stem]]);
+  }
+  return segs;
+}
+
+function bez(b, t) {
+  const u = 1 - t, a = u * u * u, c = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t;
+  return [a * b[0][0] + c * b[1][0] + d * b[2][0] + e * b[3][0], a * b[0][1] + c * b[1][1] + d * b[2][1] + e * b[3][1]];
+}
+function bezD(b, t) {
+  const u = 1 - t;
+  return [0, 1].map((i) => 3 * u * u * (b[1][i] - b[0][i]) + 6 * u * t * (b[2][i] - b[1][i]) + 3 * t * t * (b[3][i] - b[2][i]));
+}
+function splitBez(b, t) {
+  const p01 = lerp2(b[0], b[1], t), p12 = lerp2(b[1], b[2], t), p23 = lerp2(b[2], b[3], t);
+  const p012 = lerp2(p01, p12, t), p123 = lerp2(p12, p23, t), p = lerp2(p012, p123, t);
+  return [[b[0], p01, p012, p], [p, p123, p23, b[3]]];
+}
+function subBez(b, t0, t1) {
+  let r = t0 > 0 ? splitBez(b, t0)[1] : b;
+  const tt = t0 > 0 ? (t1 - t0) / (1 - t0) : t1;
+  return tt < 1 ? splitBez(r, tt)[0] : r;
+}
+
+/** Points along the outline, each with its segment, parameter and tangent angle (degrees, unwrapped). */
+function sample(segs, per = 64) {
+  const S = [];
+  let prev = null;
+  segs.forEach((b, s) => {
+    for (let j = s === 0 ? 0 : 1; j <= per; j++) {
+      const t = j / per, p = bez(b, t);
+      let d = bezD(b, t);
+      if (len(d) < 1e-9) d = sub(b[3], b[0]);
+      let a = Math.atan2(d[1], d[0]) / DEG;
+      if (prev != null) { while (a - prev > 180) a -= 360; while (a - prev < -180) a += 360; }
+      prev = a;
+      S.push({ p, s, t, a });
+    }
+  });
+  return S;
+}
+
+/** Where the outline first reaches height z, from the bottom: segment, parameter, fractional sample index. */
+function locate(D, z) {
+  const S = D.S;
+  if (z <= S[0].p[1]) return { s: S[0].s, t: S[0].t, i: 0 };
+  for (let i = 0; i < S.length - 1; i++) {
+    const a = S[i], b = S[i + 1];
+    if ((a.p[1] - z) * (b.p[1] - z) > 0 || a.p[1] === b.p[1]) continue;
+    const seg = b.s, t0 = a.s === b.s ? a.t : 0, t1 = b.t;
+    const f = (t) => bez(D.segs[seg], t)[1] - z;
+    let lo = t0, hi = t1;
+    const pos = f(lo) > 0;
+    for (let k = 0; k < 44; k++) { const m = (lo + hi) / 2; if ((f(m) > 0) === pos) lo = m; else hi = m; }
+    const t = (lo + hi) / 2;
+    return { s: seg, t, i: i + (t1 > t0 ? (t - t0) / (t1 - t0) : 0) };
+  }
+  const L = S[S.length - 1];
+  return { s: L.s, t: L.t, i: S.length - 1 };
+}
+
+/** The outline as points from height za to zb, every `step`th sample, ends exact. */
+function piece(D, za, zb, step = 1) {
+  const A = locate(D, za), B = locate(D, zb);
+  const pts = [bez(D.segs[A.s], A.t)];
+  for (let i = Math.floor(A.i) + 1; i < B.i; i += step) pts.push(D.S[i].p);
+  pts.push(bez(D.segs[B.s], B.t));
+  return pts;
+}
+
+/** The outline from height za to zb as Béziers. */
+function bezPiece(D, za, zb) {
+  const A = locate(D, za), B = locate(D, zb), out = [];
+  for (let s = A.s; s <= B.s; s++) {
+    const t0 = s === A.s ? A.t : 0, t1 = s === B.s ? B.t : 1;
+    if (t1 - t0 > 1e-7) out.push(subBez(D.segs[s], t0, t1));
+  }
+  return out;
+}
+
+// ============================================================= the design
+// Rib i is the band between the outline P and P + v, shifted by i·v on the
+// sheet: one cut is the outside of one rib and the inside of the next. The
+// band is |v|·|sin(tangent − direction of v)| wide, so v is turned to stand
+// as square as it can to every tangent: across the middle of their range.
+function compute(st) {
+  const errs = [], warns = [], notes = [];
+  const N = Math.round(clamp(st.ribs, 3, 200)), t = clamp(st.thickness, 0.5, 20);
+  const kerf = clamp(st.kerf, 0, 2);
+  const segs = buildProfile(st.points, Math.max(0, st.stem));
+  const S = sample(segs);
+  const D = { segs, S };
+  const z0 = S[0].p[1], z1 = S[S.length - 1].p[1];
+  let aMin = Infinity, aMax = -Infinity, down = false;
+  S.forEach((q, i) => {
+    aMin = Math.min(aMin, q.a); aMax = Math.max(aMax, q.a);
+    if (i && q.p[1] < S[i - 1].p[1] - 0.05) down = true;
+  });
+  const span = aMax - aMin;
+  const R = { D, z0, z1, span, N, t, errs, warns, notes, ok: false };
+  if (down) warns.push("The outline runs downward somewhere: rings take the lowest place they meet it.");
+  if (span >= 176) {
+    errs.push(`The outline turns through ${fmt(span, 0)}°. Ribs nested in one stack need less than 180° (better under 140°): every rib would get too thin where it turns most.`);
+    return R;
+  }
+  const mid = (aMin + aMax) / 2;
+  const c1 = (mid + 90) * DEG, c2 = (mid - 90) * DEG;
+  // v points inward, so the outline drawn is the outside of the lamp.
+  const phi = Math.abs(Math.cos(c1) - Math.cos(c2)) > 1e-6 ? (Math.cos(c1) < Math.cos(c2) ? c1 : c2) : (Math.sin(c1) < 0 ? c1 : c2);
+  const minSin = Math.cos((span / 2) * DEG);
+  const vl = (Math.max(st.minWidth, 0.5) + kerf) / minSin;
+  const v = [vl * Math.cos(phi), vl * Math.sin(phi)];
+  if (span > 140) warns.push(`The outline turns through ${fmt(span, 0)}°: the ribs get ${fmt(1 / minSin, 1)}× as wide in places as at their narrowest. Under 140° keeps them more even.`);
+
+  const pAt = (z) => { const L = locate(D, z); return bez(segs[L.s], L.t); };
+  const rOut = (z) => pAt(z)[0];
+  const rIn = (z) => pAt(z - v[1])[0] + v[0];
+  // The ends are cut level, where both edges of the band still run.
+  const zBot = Math.max(z0, z0 + v[1]), zTop = Math.min(z1, z1 + v[1]);
+  Object.assign(R, { phi, vl, v, minSin, pAt, rOut, rIn, zBot, zTop, kerf });
+  if (zTop - zBot < 30) { errs.push("The outline is too short for ribs."); return R; }
+
+  let wMin = Infinity, wMax = 0, thin = 0;
+  S.forEach((q, i) => {
+    if (q.p[1] < zBot || q.p[1] > zTop) return;
+    const w = vl * Math.abs(Math.sin(q.a * DEG - phi)) - kerf;
+    if (w < wMin) { wMin = w; thin = i; }
+    wMax = Math.max(wMax, w);
+  });
+  Object.assign(R, { wMin, wMax, thin });
+
+  // Rings: notched on the rim, flush with the outside of the ribs; each rib
+  // has a slot from its inside edge to where the notch ends.
+  const hDraw = t + st.play - kerf;
+  const share = clamp(st.share, 10, 90) / 100;
+  const ring = (kind, z, idx) => {
+    const zl = z - t / 2, zh = z + t / 2, ri = rIn(z), ro = rOut(z);
+    const rs = ri + share * (ro - ri);
+    const g = { kind, z, idx, rs, Rout: ro, Rin: kind === "top" ? st.holeD / 2 : rs - st.band };
+    g.depth = rs - Math.max(rIn(zl), rIn(zh));
+    g.neck = Math.min(rOut(zl), rOut(zh)) - rs;
+    g.finger = (2 * Math.PI * rs) / N - hDraw;
+    // Where the ribs stand too close for wood between notches, the ring ends
+    // at the bottom of the rib slots and the ribs keep their own spacing.
+    g.plain = g.finger < 1.2;
+    if (g.plain) g.Rout = rs;
+    g.name = kind === "top" ? "Top ring" : kind === "bottom" ? "Bottom ring" : `Ring ${idx + 2}`;
+    return g;
+  };
+  const rings = [ring("bottom", zBot + st.foot + t / 2)];
+  st.rings.forEach((z, i) => rings.push(ring("extra", z, i)));
+  rings.push(ring("top", zTop - st.foot - t / 2));
+  for (const g of rings) {
+    if (g.z - t / 2 < zBot + 1 || g.z + t / 2 > zTop - 1) { errs.push(`${g.name} lies beyond the ends of the ribs.`); continue; }
+    if (g.depth < 1.5) warns.push(`${g.name}: the slot in each rib is only ${fmt(g.depth)} mm deep.`);
+    if (g.neck < 2) warns.push(`${g.name}: only ${fmt(g.neck)} mm of rib is left beside its slot.`);
+    if (g.Rin < 1) errs.push(`${g.name}: no room for its band.`);
+    else if (g.kind === "top" && g.rs - g.Rin < 5) warns.push(`Top ring: only ${fmt(g.rs - g.Rin)} mm of wood round the lamp holder hole, and it carries the whole shade.`);
+    else if (g.rs - g.Rin < 3) warns.push(`${g.name}: its band is only ${fmt(g.rs - g.Rin)} mm.`);
+    if (g.plain) notes.push(`${g.name} has no notches: the ribs stand too close there for wood between them, and keep their own spacing.`);
+  }
+  const zs = rings.map((g) => g.z).sort((a, b) => a - b);
+  for (let i = 1; i < zs.length; i++) if (zs[i] - zs[i - 1] < t + 2) { errs.push("Two rings overlap."); break; }
+
+  // Ribs come closest where their inside edge is nearest the axis. Two
+  // neighbours touch at radius r when 2·r·sin(π/N) = t: there the ribs make a
+  // closed tube, and no direct light gets out sideways. Being radial, any gap
+  // at the inside edge lets light from the axis straight through. A hair of
+  // overlap is fine: the wood gives.
+  let rMinIn = Infinity, zMinIn = 0;
+  for (const q of S) {
+    const z = q.p[1] + v[1];
+    if (z < zBot || z > zTop) continue;
+    if (q.p[0] + v[0] < rMinIn) { rMinIn = q.p[0] + v[0]; zMinIn = z; }
+  }
+  const sinN = Math.sin(Math.PI / N), gapAt = (r) => 2 * r * sinN - t;
+  const closeN = rMinIn > t / 2 ? Math.ceil(Math.PI / Math.asin(t / (2 * rMinIn)) - 1e-6) : null;
+  if (rMinIn <= 0) errs.push("The ribs reach past the middle of the lamp: make the top wider or the ribs narrower.");
+  else if (gapAt(rMinIn) < -0.3) errs.push(`The ribs collide ${fmt(zMinIn - zBot, 0)} mm up: ${closeN} ribs of ${t} mm fit there, which the button under Ribs sets.`);
+  // The closed part of the stem, from the top down while the ribs touch.
+  const stemGap = gapAt(rIn(zTop));
+  let zClosed = null;
+  if (stemGap <= 0.05) {
+    zClosed = zTop;
+    for (let i = S.length - 1; i >= 0; i--) {
+      const z = S[i].p[1] + v[1];
+      if (z > zTop) continue;
+      if (z < zBot || gapAt(S[i].p[0] + v[0]) > 0.05) break;
+      zClosed = z;
+    }
+  }
+  Object.assign(R, { closeN, stemGap, zClosed, closed: zClosed != null, zNarrow: zMinIn - zBot, collide: rMinIn > 0 && gapAt(rMinIn) < -0.3 });
+
+  let rBelly = 0, zBelly = zBot;
+  for (const q of S) if (q.p[1] >= zBot && q.p[1] <= zTop && q.p[0] > rBelly) { rBelly = q.p[0]; zBelly = q.p[1]; }
+  const top = rings[rings.length - 1];
+
+  // The jig: open slots from its hole, where the shade narrows toward one
+  // end; it comes off that way, so nothing there may be wider than its slots
+  // reach, and every ring it passes must go through its hole.
+  if (st.jig.on) {
+    const bottom = rings[0], lo = zBot + t + 2, hi = zTop - t - 2;
+    const jigAt = (z) => {
+      const up = z >= zBelly;
+      let Rj = 0;
+      for (const q of S) {
+        const zz = q.p[1];
+        if (zz >= zBot && zz <= zTop && (up ? zz >= z - 1e-6 : zz <= z + 1e-6)) Rj = Math.max(Rj, q.p[0]);
+      }
+      Rj += 0.5;
+      const Rh = rIn(z) - 3, w = t + st.jig.play - kerf;
+      const blocking = rings.find((g) => (up ? g.z > z : g.z < z) && g.Rout > Rh - 1);
+      return { z, up, Rj, Rh, Ro: Rj + st.jig.band, w, finger: (2 * Math.PI * Rh) / N - w, blocking };
+    };
+    let jig;
+    if (st.jig.z == null) {
+      // Halfway in radius from the widest place to the end ring: above it first, else below.
+      const tUp = (rBelly + top.Rout) / 2, tDown = (rBelly + bottom.Rout) / 2;
+      let zUp = null, zDown = null;
+      for (const q of S) if (q.p[1] > zBelly && q.p[1] < hi && q.p[0] <= tUp) { zUp = q.p[1]; break; }
+      for (let i = S.length - 1; i >= 0; i--) { const q = S[i]; if (q.p[1] < zBelly && q.p[1] > lo && q.p[0] <= tDown) { zDown = q.p[1]; break; } }
+      const options = [zUp, zDown].filter((z) => z != null).map(jigAt);
+      if (!options.length) options.push(jigAt(clamp(zBelly, lo, hi)));
+      jig = options.find((o) => !o.blocking) || options[0];
+    } else jig = jigAt(clamp(st.jig.z, lo, hi));
+    jig.auto = st.jig.z == null;
+    if (jig.Rh < 5) errs.push("The jig has no room for its hole there.");
+    if (jig.blocking) warns.push(`The jig can't come off over the ${jig.blocking.name.toLowerCase()} (Ø${fmt(2 * jig.blocking.Rout, 0)} mm, the jig's hole is Ø${fmt(2 * jig.Rh, 0)} mm): move the jig or that ring.`);
+    if (jig.finger < 2) warns.push(`The jig has only ${fmt(jig.finger)} mm between its slots.`);
+    R.jig = jig;
+  }
+
+  // Collars: plain rings slid down over the stem from the top, holding the
+  // ribs together from outside. Each fits the widest place above its lower
+  // face; unplaced, one stops where the stem starts to widen.
+  const footZ = st.points[st.points.length - 1][1];
+  const play = clamp(st.collar.play, 0, 3);
+  const collars = (st.collars || []).map((z0, i) => {
+    let z = z0;
+    if (z == null) {
+      // Slid down from the top until its lower face meets the stem widening.
+      let Rf = 0;
+      for (const q of S) if (q.p[1] >= footZ && q.p[1] <= zTop) Rf = Math.max(Rf, q.p[0]);
+      z = footZ;
+      for (let k = S.length - 1; k >= 0; k--) if (S[k].p[1] <= zTop && S[k].p[0] > Rf + 0.02) { z = S[k].p[1] + t / 2; break; }
+    }
+    z = clamp(z, Math.max(zBelly, zBot + t), zTop - t);
+    let Ri = 0;
+    for (const q of S) if (q.p[1] >= z - t / 2 - 1e-6 && q.p[1] <= zTop) Ri = Math.max(Ri, q.p[0]);
+    Ri += play;
+    const c = { z, auto: z0 == null, Rin: Ri, Rout: Ri + clamp(st.collar.band, 2, 60), name: `Collar ${i + 1}`, idx: i };
+    if (Ri - rOut(z) > 1) warns.push(`${c.name} sits ${fmt(Ri - rOut(z))} mm loose: it has to fit over the wider place above it.`);
+    return c;
+  });
+  R.collars = collars;
+
+  // The bulb hangs from the top ring, inside the stem. Light leaving the
+  // closed part of the stem goes no shallower than from the bulb's foot past
+  // the far side of the tube's lower edge.
+  const bulbL = clamp(st.bulb.len, 10, 600), rho = clamp(st.bulb.d, 4, 300) / 2;
+  const zb1 = top.z - t / 2, zb0 = zb1 - bulbL;
+  let rInBulb = Infinity;
+  for (const q of S) { const z = q.p[1] + v[1]; if (z >= zb0 && z <= zb1) rInBulb = Math.min(rInBulb, q.p[0] + v[0]); }
+  if (rho >= rInBulb) warns.push(`The bulb (Ø${fmt(2 * rho, 0)} mm) is too wide for the inside of the stem (Ø${fmt(2 * rInBulb, 0)} mm).`);
+  else if (rho + 1 > rInBulb) warns.push(`The bulb (Ø${fmt(2 * rho, 0)} mm) has under 1 mm of room round it inside the stem (Ø${fmt(2 * rInBulb, 0)} mm).`);
+  let cutoff = null;
+  if (zClosed != null) {
+    cutoff = Math.atan2(zb0 - zClosed, rIn(zClosed) + rho) / DEG;
+    if (cutoff < 0) warns.push(`The bulb hangs ${fmt(zClosed - zb0, 0)} mm below the closed part of the stem, so direct light shines out sideways: a longer stem or a shorter bulb.`);
+  }
+  // Light leaving the stem comes mostly from the bulb's lower end.
+  const zLight = zb0 + Math.min(rho * 0.6, bulbL * 0.3);
+  Object.assign(R, { rings, hDraw, rBelly, zBelly, rMinIn, bulb: { zb0, zb1, rho, len: bulbL }, cutoff, zBulb: zLight, ok: errs.length === 0 });
+  return R;
+}
+
+/** One rib in the lamp's (r, z) plane, slots included: outside edge up, inside edge down. */
+function ribPolygon(R, step = 1, slotH = R.t) {
+  const { D, v, zBot, zTop } = R;
+  const outer = piece(D, zBot, zTop, step);
+  let inner = piece(D, zBot - v[1], zTop - v[1], step).map((p) => add(p, v));
+  for (const g of R.rings) {
+    const zl = g.z - slotH / 2, zh = g.z + slotH / 2;
+    inner = [...inner.filter((p) => p[1] < zl), [R.rIn(zl), zl], [g.rs, zl], [g.rs, zh], [R.rIn(zh), zh], ...inner.filter((p) => p[1] > zh)];
+  }
+  return [...outer, ...inner.reverse()];
+}
+
+// ============================================================= cut paths
+// A path is a list of commands {c: M|L|C|A|Z} with absolute points.
+const poly = (pts) => pts.map((p, i) => ({ c: i ? "L" : "M", p }));
+const bezCmds = (bs, off) => bs.flatMap((b, i) => {
+  const o = (q) => add(q, off);
+  return [...(i ? [] : [{ c: "M", p: o(b[0]) }]), { c: "C", p1: o(b[1]), p2: o(b[2]), p: o(b[3]) }];
+});
+function circle(R) {
+  return [{ c: "M", p: [R, 0] }, { c: "A", r: R, large: 1, sweep: 1, p: [-R, 0] }, { c: "A", r: R, large: 1, sweep: 1, p: [R, 0] }, { c: "Z" }];
+}
+/** A circle of radius Rc with N parallel-sided slots of width w running radially to Rend (inward or outward). */
+function slottedCircle(Rc, Rend, N, w) {
+  const hw = w / 2, xc = Math.sqrt(Math.max(Rc * Rc - hw * hw, 0)), out = [];
+  let first = null;
+  for (let k = 0; k < N; k++) {
+    const th = (2 * Math.PI * k) / N, d = [Math.cos(th), Math.sin(th)], e = [-Math.sin(th), Math.cos(th)];
+    const c1 = add(mul(d, xc), mul(e, -hw)), b1 = add(mul(d, Rend), mul(e, -hw)), b2 = add(mul(d, Rend), mul(e, hw)), c2 = add(mul(d, xc), mul(e, hw));
+    if (k === 0) { out.push({ c: "M", p: c1 }); first = c1; } else out.push({ c: "A", r: Rc, large: 0, sweep: 1, p: c1 });
+    out.push({ c: "L", p: b1 }, { c: "L", p: b2 }, { c: "L", p: c2 });
+  }
+  out.push({ c: "A", r: Rc, large: 0, sweep: 1, p: first }, { c: "Z" });
+  return out;
+}
+/** Affine map [a b c d e f]: (x, y) → (a x + c y + e, b x + d y + f). Arcs only take maps without a mirror. */
+function xf(cmds, M) {
+  const T = (p) => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]];
+  return cmds.map((m) => (m.c === "Z" ? m : m.c === "C" ? { ...m, p1: T(m.p1), p2: T(m.p2), p: T(m.p) } : { ...m, p: T(m.p) }));
+}
+const compose = (A, B) => [
+  A[0] * B[0] + A[2] * B[1], A[1] * B[0] + A[3] * B[1], A[0] * B[2] + A[2] * B[3], A[1] * B[2] + A[3] * B[3],
+  A[0] * B[4] + A[2] * B[5] + A[4], A[1] * B[4] + A[3] * B[5] + A[5],
+];
+function pathLength(cmds) {
+  let L = 0, cur = null, start = null;
+  for (const m of cmds) {
+    if (m.c === "M") { cur = start = m.p; continue; }
+    if (m.c === "Z") { L += len(sub(start, cur)); cur = start; continue; }
+    if (m.c === "L") L += len(sub(m.p, cur));
+    else if (m.c === "C") { let prev = cur; for (let j = 1; j <= 24; j++) { const q = bez([cur, m.p1, m.p2, m.p], j / 24); L += len(sub(q, prev)); prev = q; } }
+    else if (m.c === "A") { let a = 2 * Math.asin(Math.min(1, len(sub(m.p, cur)) / (2 * m.r))); if (m.large) a = 2 * Math.PI - a; L += m.r * a; }
+    cur = m.p;
+  }
+  return L;
+}
+function bboxOf(list) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const inc = (p) => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); };
+  for (const cmds of list) {
+    let cur = null;
+    for (const m of cmds) {
+      if (m.c === "Z") continue;
+      if (m.c === "C") for (let j = 1; j <= 12; j++) inc(bez([cur, m.p1, m.p2, m.p], j / 12));
+      else inc(m.p);
+      cur = m.p;
+    }
+  }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+}
+const n3 = (x) => String(Math.round(x * 1000) / 1000);
+const toD = (cmds) => cmds.map((m) =>
+  m.c === "Z" ? "Z"
+  : m.c === "C" ? `C${n3(m.p1[0])} ${n3(m.p1[1])} ${n3(m.p2[0])} ${n3(m.p2[1])} ${n3(m.p[0])} ${n3(m.p[1])}`
+  : m.c === "A" ? `A${n3(m.r)} ${n3(m.r)} 0 ${m.large} ${m.sweep} ${n3(m.p[0])} ${n3(m.p[1])}`
+  : `${m.c}${n3(m.p[0])} ${n3(m.p[1])}`).join("");
+
+/** The geometry every rib shares, in the lamp's (r, z) plane. */
+function ribParts(R) {
+  const { D, v, zBot, zTop, z0, z1, hDraw } = R;
+  return {
+    slots: R.rings.map((g) => { const zl = g.z - hDraw / 2, zh = g.z + hDraw / 2; return [[R.rIn(zl), zl], [g.rs, zl], [g.rs, zh], [R.rIn(zh), zh]]; }),
+    ends: [[[R.rOut(zBot), zBot], [R.rIn(zBot), zBot]], [[R.rOut(zTop), zTop], [R.rIn(zTop), zTop]]],
+    first: bezPiece(D, zBot, zTop), mid: bezPiece(D, z0, z1), last: bezPiece(D, zBot - v[1], zTop - v[1]),
+  };
+}
+
+/** The cuts for a stack of m nested ribs: slots, then ends, then the m + 1 shared lines. */
+function stackCuts(R, parts, m) {
+  const cuts = [], v = R.v;
+  for (let i = 0; i < m; i++) for (const s of parts.slots) cuts.push(poly(s.map((p) => add(p, mul(v, i)))));
+  for (let i = 0; i < m; i++) for (const e of parts.ends) cuts.push(poly(e.map((p) => add(p, mul(v, i)))));
+  for (let k = 0; k <= m; k++) cuts.push(bezCmds(k === 0 ? parts.first : k === m ? parts.last : parts.mid, mul(v, k)));
+  return cuts;
+}
+
+/** Cut length of the ribs: nested, and as if each were cut out on its own. */
+function ribLengths(R, parts) {
+  const slots = parts.slots.reduce((s, p) => s + pathLength(poly(p)), 0);
+  const ends = parts.ends.reduce((s, p) => s + pathLength(poly(p)), 0);
+  const outer = pathLength(bezCmds(parts.first, [0, 0])), inner = pathLength(bezCmds(parts.last, [0, 0]));
+  const mid = pathLength(bezCmds(parts.mid, [0, 0]));
+  return { one: outer + inner + slots + ends, outer, slots, ends, mid, inner };
+}
+
+// ============================================================= sheets
+function layout(R, st) {
+  const sh = st.sheet, N = R.N, mg = sh.margin, gap = sh.gap, warns = [];
+  const parts = ribParts(R);
+  // On the sheet, v runs along x: rotate by −φ and mirror (a rib flipped over is the same rib).
+  const a = Math.cos(R.phi), b = Math.sin(R.phi);
+  const M0 = [a, b, b, -a, 0, 0];
+  const stack = (m, M) => {
+    const cuts = stackCuts(R, parts, m).map((c) => xf(c, M));
+    const bb = bboxOf(cuts);
+    return { kind: "ribs", m, w: bb.w, h: bb.h, cuts: cuts.map((c) => ({ kind: "ribs", cmds: xf(c, [1, 0, 0, 1, -bb.x0, -bb.y0]) })) };
+  };
+  const options = [0, 1].map((o) => {
+    const M = o ? compose([0, 1, -1, 0, 0, 0], M0) : M0;
+    const one = stack(1, M);
+    const along = (o ? sh.h : sh.w) - 2 * mg, across = (o ? sh.w : sh.h) - 2 * mg;
+    const a1 = o ? one.h : one.w, c1 = o ? one.w : one.h;
+    const fits = a1 <= along && c1 <= across;
+    return { M, fits, mMax: fits ? 1 + Math.floor((along - a1) / R.vl + 1e-9) : 1 };
+  });
+  const best = options.filter((x) => x.fits).sort((p, q) => q.mMax - p.mMax)[0] || options[0];
+  if (!best.fits) warns.push("A rib is longer than the sheet: make the sheet bigger.");
+  const nStacks = Math.ceil(N / Math.min(best.mMax, N));
+  const items = [];
+  for (let s = 0; s < nStacks; s++) items.push(stack(Math.floor(N / nStacks) + (s < N % nStacks ? 1 : 0), best.M));
+
+  // Rings, each smaller one in the hole of a bigger one where it fits.
+  const discs = R.rings.map((g) => ({ R: g.Rout, hole: g.Rin, kind: "ring", cuts: [circle(g.Rin), g.plain ? circle(g.Rout) : slottedCircle(g.Rout, g.rs, N, R.hDraw)] }));
+  for (const c of R.collars) discs.push({ R: c.Rout, hole: c.Rin, kind: "ring", cuts: [circle(c.Rin), circle(c.Rout)] });
+  if (R.jig) discs.push({ R: R.jig.Ro, hole: R.jig.Rh, kind: "jig", cuts: [slottedCircle(R.jig.Rh, R.jig.Rj, N, R.jig.w), circle(R.jig.Ro)] });
+  discs.sort((p, q) => q.R - p.R);
+  for (const d of discs) {
+    const host = discs.find((h) => h !== d && h.R > d.R && !h.child && h.hole >= d.R + gap);
+    if (host) { host.child = d; d.parent = host; }
+  }
+  for (const d of discs.filter((x) => !x.parent)) {
+    const chain = [];
+    for (let x = d; x; x = x.child) chain.unshift(x); // innermost cut first
+    const T = [1, 0, 0, 1, d.R, d.R];
+    items.push({ kind: "disc", w: 2 * d.R, h: 2 * d.R, cuts: chain.flatMap((x) => x.cuts.map((c) => ({ kind: x.kind, cmds: xf(c, T) }))) });
+  }
+  return { sheets: pack(items, sh.w, sh.h, mg, gap, warns), warns, nStacks, parts };
+}
+
+/**
+ * Packs the parts onto sheets: biggest first, each into the free rectangle
+ * it fits best (the shorter leftover side smallest), free space split
+ * around it. Gaps ride along on each part's right and bottom.
+ */
+function pack(items, W, H, mg, gap, warns) {
+  const sheets = [];
+  const newSheet = (w, h) => { const s = { W: w, H: h, items: [], free: [{ x: mg, y: mg, w: w - 2 * mg + gap, h: h - 2 * mg + gap }] }; sheets.push(s); return s; };
+  const inside = (a, b) => a.x >= b.x - 1e-6 && a.y >= b.y - 1e-6 && a.x + a.w <= b.x + b.w + 1e-6 && a.y + a.h <= b.y + b.h + 1e-6;
+  const place = (s, it) => {
+    const w = it.w + gap, h = it.h + gap;
+    let best = null;
+    for (const f of s.free) {
+      if (w > f.w + 1e-6 || h > f.h + 1e-6) continue;
+      const score = Math.min(f.w - w, f.h - h);
+      if (!best || score < best.score - 1e-6 || (Math.abs(score - best.score) <= 1e-6 && (f.y < best.f.y || (f.y === best.f.y && f.x < best.f.x)))) best = { f, score };
+    }
+    if (!best) return false;
+    const r = { x: best.f.x, y: best.f.y, w, h };
+    s.items.push({ ...it, x: r.x, y: r.y });
+    const next = [];
+    for (const f of s.free) {
+      if (r.x >= f.x + f.w || r.x + r.w <= f.x || r.y >= f.y + f.h || r.y + r.h <= f.y) { next.push(f); continue; }
+      if (r.x > f.x) next.push({ x: f.x, y: f.y, w: r.x - f.x, h: f.h });
+      if (r.x + r.w < f.x + f.w) next.push({ x: r.x + r.w, y: f.y, w: f.x + f.w - r.x - r.w, h: f.h });
+      if (r.y > f.y) next.push({ x: f.x, y: f.y, w: f.w, h: r.y - f.y });
+      if (r.y + r.h < f.y + f.h) next.push({ x: f.x, y: r.y + r.h, w: f.w, h: f.y + f.h - r.y - r.h });
+    }
+    // Drop free rectangles inside others (of two equal ones, keep the first).
+    s.free = next.filter((a, i) => !next.some((b, j) => j !== i && inside(a, b) && (j < i || !inside(b, a))));
+    return true;
+  };
+  for (const it of [...items].sort((p, q) => q.w * q.h - p.w * p.h)) {
+    if (sheets.some((s) => place(s, it))) continue;
+    const s = newSheet(Math.max(W, it.w + 2 * mg), Math.max(H, it.h + 2 * mg));
+    if (s.W > W || s.H > H) warns.push(`A part (${fmt(it.w, 0)} × ${fmt(it.h, 0)} mm) is bigger than the sheet.`);
+    place(s, it);
+  }
+  return sheets;
+}
+
+function sheetSVG(s, forCutting) {
+  const paths = s.items.flatMap((it) => it.cuts.map((c) => ({ kind: c.kind, d: toD(xf(c.cmds, [1, 0, 0, 1, it.x, it.y])) })));
+  const body = forCutting
+    ? paths.map((p) => `<path d="${p.d}" fill="none" stroke="#ff0000" stroke-width="0.1"/>`).join("\n")
+    : `<rect x="0" y="0" width="${s.W}" height="${s.H}" fill="#fbfaf7"/>` + paths.map((p) => `<path class="${p.kind}" d="${p.d}"/>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n3(s.W)}mm" height="${n3(s.H)}mm" viewBox="0 0 ${n3(s.W)} ${n3(s.H)}">${forCutting ? "\n" : ""}${body}${forCutting ? "\n" : ""}</svg>`;
+}
+
+// ============================================================= state
+const DEFAULTS = {
+  points: PRESETS.bulb.points, stem: PRESETS.bulb.stem,
+  ribs: 44, minWidth: 5, thickness: 3, kerf: 0.1, play: 0,
+  share: 50, foot: 4, band: 8, holeD: 29, rings: [],
+  bulb: { d: 30, len: 90 },
+  collars: [null], collar: { band: 6, play: 0.2 },
+  jig: { on: true, z: null, band: 15, play: 0.4 },
+  sheet: { w: 700, h: 500, margin: 5, gap: 4 },
+  speed: 15, light: false, showJig: false,
+};
+const STORE = "lampshade-v2";
+const clone = (x) => JSON.parse(JSON.stringify(x));
+function merge(base, over) {
+  if (over == null || typeof base !== "object" || Array.isArray(base)) return over ?? base;
+  const out = { ...base };
+  for (const k of Object.keys(base)) if (k in over) out[k] = base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) ? merge(base[k], over[k]) : over[k];
+  return out;
+}
+let state, saved = null;
+try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch {}
+state = merge(clone(DEFAULTS), saved);
+/** Sets as many ribs as make them touch round the stem: a closed tube no direct light gets out of. */
+function closeStem() { const R = compute(state); if (R.closeN) state.ribs = R.closeN; }
+if (!saved) closeStem();
+let cur = null, lay = null;
+
+// ============================================================= side view
+const side = document.getElementById("side");
+let drag = null;
+
+function drawSide() {
+  const R = cur, st = state, S = R.D.S;
+  let rMax = 0;
+  for (const q of S) rMax = Math.max(rMax, q.p[0]);
+  if (R.rings) for (const g of R.rings) rMax = Math.max(rMax, g.Rout);
+  if (R.jig) rMax = Math.max(rMax, R.jig.Ro);
+  const zLo = R.z0 - 16, zHi = R.z1 + 24, pad = 18;
+  const vb = [-rMax - pad, -zHi, 2 * (rMax + pad), zHi - zLo];
+  side.setAttribute("viewBox", vb.join(" "));
+  const sc = Math.min(side.clientWidth / vb[2], side.clientHeight / vb[3]) || 1, px = 1 / sc;
+  const fs = 11 * px;
+  const P = (p) => `${n3(p[0])},${n3(-p[1])}`;
+  const outline = "M" + P(R.D.segs[0][0]) + R.D.segs.map((b) => "C" + [b[1], b[2], b[3]].map(P).join(" ")).join("");
+  let half = "", marks = "";
+  if (R.v && R.rings) {
+    half += `<polygon points="${ribPolygon(R, 2).map(P).join(" ")}" fill="var(--wood)" stroke="var(--wood-line)" stroke-width="${px}"/>`;
+    for (const g of R.rings) {
+      const handle = g.kind === "extra" ? ` data-drag="ring" data-idx="${g.idx}" style="cursor:ns-resize"` : "";
+      half += `<rect x="${n3(g.Rin)}" y="${n3(-(g.z + R.t / 2))}" width="${n3(g.Rout - g.Rin)}" height="${n3(R.t)}" fill="var(--ring)" fill-opacity=".8"${handle}/>`;
+      marks += `<text x="${n3(g.Rout + 5 * px)}" y="${n3(-g.z + fs * 0.35)}" font-size="${n3(fs)}" fill="var(--ring)">${g.name}</text>`;
+    }
+    for (const c of R.collars) {
+      half += `<rect x="${n3(c.Rin)}" y="${n3(-(c.z + R.t / 2))}" width="${n3(c.Rout - c.Rin)}" height="${n3(R.t)}" fill="var(--ring)" fill-opacity=".8" data-drag="collar" data-idx="${c.idx}" style="cursor:ns-resize"/>`;
+      marks += `<text x="${n3(c.Rout + 5 * px)}" y="${n3(-c.z + fs * 0.35)}" font-size="${n3(fs)}" fill="var(--ring)">${c.name}</text>`;
+    }
+    if (R.jig) {
+      const j = R.jig;
+      half += `<rect x="${n3(j.Rh)}" y="${n3(-(j.z + R.t / 2))}" width="${n3(j.Ro - j.Rh)}" height="${n3(R.t)}" fill="#7a8396" fill-opacity=".25" stroke="#7a8396" stroke-dasharray="${3 * px} ${2 * px}" stroke-width="${px}" data-drag="jig" style="cursor:ns-resize"/>`;
+      marks += `<text x="${n3(j.Ro + 5 * px)}" y="${n3(-j.z + fs * 0.35)}" font-size="${n3(fs)}" fill="#5b6478">Jig ${j.up ? "↑" : "↓"}</text>`;
+    }
+    // The narrowest spot of a rib.
+    const q = S[R.thin];
+    if (q) {
+      const m = add(q.p, mul(R.v, 0.5));
+      marks += `<circle cx="${n3(m[0])}" cy="${n3(-m[1])}" r="${n3(3.5 * px)}" fill="none" stroke="#d92d20" stroke-width="${1.5 * px}"/>`;
+      marks += `<text x="${n3(m[0] - 6 * px)}" y="${n3(-m[1] + fs * 0.35)}" font-size="${n3(fs)}" fill="#d92d20" text-anchor="end">${fmt(R.wMin)} mm</text>`;
+    }
+    marks += `<text x="${n3(-rMax)}" y="${n3(-R.zBelly - 6 * px)}" font-size="${n3(fs)}" fill="var(--muted)">Ø ${fmt(2 * R.rBelly, 0)}</text>`;
+    marks += `<text x="${n3(-rMax)}" y="${n3(-R.zTop + fs)}" font-size="${n3(fs)}" fill="var(--muted)">${fmt(R.zTop - R.zBot, 0)} mm high</text>`;
+    // The bulb: a cap and a glass with a round end.
+    if (R.bulb) {
+      const b = R.bulb, r = b.rho, cap = Math.min(22, b.len * 0.35), gTop = b.zb1 - cap, gEnd = Math.min(b.zb0 + r, gTop);
+      marks += `<path d="M${n3(-r)} ${n3(-gTop)}V${n3(-gEnd)}A${n3(r)} ${n3(r)} 0 0 0 ${n3(r)} ${n3(-gEnd)}V${n3(-gTop)}Z" fill="#fff3c4" stroke="#c9a640" stroke-width="${px}"/>`;
+      marks += `<rect x="${n3(-0.75 * r)}" y="${n3(-b.zb1)}" width="${n3(1.5 * r)}" height="${n3(cap)}" fill="#a6abb5" stroke="#7d838f" stroke-width="${px}"/>`;
+      // The closed part of the stem, and the shallowest direct light below it.
+      if (R.closed) {
+        const edge = S.map((q) => add(q.p, R.v)).filter((p) => p[1] >= R.zClosed - 1e-6 && p[1] <= R.zTop);
+        if (edge.length > 1) marks += `<polyline points="${edge.map(P).join(" ")}" fill="none" stroke="#2f2416" stroke-width="${3 * px}" stroke-linecap="round"/>`;
+        const mz = (R.zClosed + R.zTop) / 2;
+        marks += `<text x="${n3(R.rOut(mz) + 6 * px)}" y="${n3(-mz)}" font-size="${n3(fs)}" fill="#2f2416">stem closed</text>`;
+        if (R.cutoff != null) {
+          const from = [-r, b.zb0], to = [R.rIn(R.zClosed), R.zClosed], d = sub(to, from), k = (rMax + pad - from[0]) / d[0];
+          const far = add(from, mul(d, k));
+          for (const sx of [1, -1]) marks += `<line x1="${n3(sx * from[0])}" y1="${n3(-from[1])}" x2="${n3(sx * far[0])}" y2="${n3(-far[1])}" stroke="#e0a100" stroke-width="${1.2 * px}" stroke-dasharray="${5 * px} ${3 * px}"/>`;
+          marks += `<text x="${n3(to[0] + 14 * px)}" y="${n3(-to[1] + 1.6 * fs)}" font-size="${n3(fs)}" fill="#a87800">${fmt(R.cutoff, 0)}°</text>`;
+        }
+      }
+    }
+  }
+  const pts = st.points.map((p, i) => `<circle cx="${n3(p[0])}" cy="${n3(-p[1])}" r="${n3(5 * px)}" fill="#fff" stroke="var(--accent)" stroke-width="${2 * px}" data-drag="pt" data-idx="${i}" style="cursor:${i ? "move" : "ew-resize"}"/>`).join("");
+  const last = st.points[st.points.length - 1], stemTop = [last[0], last[1] + Math.max(0, st.stem)];
+  const stemH = `<rect x="${n3(stemTop[0] - 4.5 * px)}" y="${n3(-stemTop[1] - 4.5 * px)}" width="${n3(9 * px)}" height="${n3(9 * px)}" fill="#fff" stroke="var(--accent)" stroke-width="${2 * px}" data-drag="stem" style="cursor:ns-resize"/>`;
+  const bar = `<path d="M${n3(-rMax)} ${n3(-zLo - 8 * px)}h50" stroke="var(--muted)" stroke-width="${1.5 * px}"/><text x="${n3(-rMax + 54)}" y="${n3(-zLo - 8 * px + fs * 0.35)}" font-size="${n3(fs)}" fill="var(--muted)">50 mm</text>`;
+  side.innerHTML =
+    `<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#fff" data-bg="1"/>` +
+    `<line x1="0" y1="${-zHi}" x2="0" y2="${-zLo}" stroke="#c5cad3" stroke-dasharray="${4 * px} ${3 * px}" stroke-width="${px}"/>` +
+    `<g transform="scale(-1,1)" opacity=".35">${half}</g>` +
+    half +
+    `<path d="${outline}" fill="none" stroke="var(--wood-line)" stroke-width="${2 * px}" pointer-events="none"/>` +
+    `<g transform="scale(-1,1)" pointer-events="none"><path d="${outline}" fill="none" stroke="var(--wood-line)" stroke-opacity=".45" stroke-width="${1.2 * px}"/></g>` +
+    marks + bar + stemH + pts;
+}
+
+function toModel(e) {
+  const pt = side.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(side.getScreenCTM().inverse());
+  return [q.x, -q.y];
+}
+side.addEventListener("pointerdown", (e) => {
+  const el = e.target.closest("[data-drag]");
+  if (!el || e.button !== 0) return;
+  drag = { kind: el.dataset.drag, idx: +el.dataset.idx };
+  side.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+side.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const [r, z] = toModel(e), P = state.points, st = state;
+  if (drag.kind === "pt") {
+    const i = drag.idx;
+    if (i === 0) P[0] = [clamp(Math.round(r), 5, 600), 0];
+    else {
+      const zLo = P[i - 1][1] + 3, zHi = i < P.length - 1 ? P[i + 1][1] - 3 : 2000;
+      P[i] = [clamp(Math.round(r), 3, 600), clamp(Math.round(z), zLo, zHi)];
+    }
+  } else if (drag.kind === "stem") st.stem = clamp(Math.round(z - P[P.length - 1][1]), 0, 600);
+  else if (drag.kind === "ring") st.rings[drag.idx] = Math.round(z);
+  else if (drag.kind === "jig") st.jig.z = Math.round(z);
+  else if (drag.kind === "collar") st.collars[drag.idx] = Math.round(z);
+  changed();
+});
+const endDrag = () => { if (drag) { drag = null; save(); } };
+side.addEventListener("pointerup", endDrag);
+side.addEventListener("pointercancel", endDrag);
+side.addEventListener("dblclick", (e) => {
+  const el = e.target.closest("[data-drag='pt']"), P = state.points;
+  if (el) {
+    const i = +el.dataset.idx;
+    if (i > 0 && P.length > 2) P.splice(i, 1);
+  } else {
+    const [r, z] = toModel(e);
+    if (r <= 0 || z <= 0) return;
+    const at = P.findIndex((p) => p[1] > z);
+    if (at === -1) P.push([Math.round(r), Math.round(z)]); else P.splice(at, 0, [Math.round(r), Math.round(z)]);
+  }
+  changed(); save();
+});
+
+// ============================================================= 3D view
+const canvas = document.getElementById("gl");
+const gl = canvas.getContext("webgl2", { antialias: true });
+const view = { az: -60 * DEG, el: 18 * DEG, dist: 0, target: [0, 0, 150] };
+let glProg = null, glBuf = null, glCount = 0;
+
+function initGL() {
+  if (!gl) return;
+  const vs = `#version 300 es
+  in vec3 aPos; in vec3 aNrm; in vec4 aCol; uniform mat4 uMVP;
+  out vec3 vPos; out vec3 vNrm; out vec4 vCol;
+  void main() { vPos = aPos; vNrm = aNrm; vCol = aCol; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+  const fs = `#version 300 es
+  precision highp float;
+  in vec3 vPos; in vec3 vNrm; in vec4 vCol; uniform vec3 uEye; uniform vec3 uBulb; uniform float uGlow;
+  uniform vec3 uTube; // the closed stem: inside radius, bottom, top (radius 0: none)
+  out vec4 o;
+  void main() {
+    if (vCol.a > 0.5) { o = vec4(mix(vCol.rgb * 0.85, vec3(1.0, 0.93, 0.72), uGlow), 1.0); return; }
+    vec3 n = normalize(vNrm); vec3 V = normalize(uEye - vPos); if (dot(n, V) < 0.0) n = -n;
+    float key = max(dot(n, normalize(vec3(0.35, -0.55, 0.75))), 0.0);
+    float fill = max(dot(n, normalize(vec3(-0.6, 0.4, 0.2))), 0.0);
+    vec3 toB = uBulb - vPos; float dB = length(toB);
+    float fall = 42000.0 / (dB * dB + 9000.0), toward = dot(n, toB / dB);
+    // Light on its way out from the bulb (on the axis) crosses the closed
+    // stem's wall where it reaches the wall's radius; there it is stopped.
+    float rXY = length(vPos.xy), blocked = 0.0;
+    if (uTube.x > 0.0 && rXY > uTube.x + 0.5) {
+      float zCross = vPos.z + (1.0 - uTube.x / rXY) * (uBulb.z - vPos.z);
+      if (zCross >= uTube.y && zCross <= uTube.z) blocked = 1.0;
+    } else if (uTube.x > 0.0 && rXY > uTube.x - 0.3 && vPos.z >= uTube.y && vPos.z <= uTube.z) {
+      // In the wall itself only the inside edges see the bulb; the sides of the ribs touch their neighbours.
+      if (abs(dot(n.xy, vPos.xy / rXY)) < 0.7) blocked = 1.0;
+    }
+    if (uTube.x > 0.0 && rXY < uTube.x + 0.6 && vPos.z >= uTube.y && vPos.z <= uTube.z + 10.0) {
+      // Inside the stem, seen from outside: only through the hairline seams
+      // where the ribs touch, which the wood closes. Show the wall instead.
+      vec3 d = uEye - vPos; float rt = uTube.x + 0.6;
+      float a = dot(d.xy, d.xy), b = dot(vPos.xy, d.xy), c = dot(vPos.xy, vPos.xy) - rt * rt;
+      if (a > 1e-6) {
+        float s = (-b + sqrt(max(b * b - a * c, 0.0))) / a, zOut = vPos.z + s * d.z;
+        if (s < 1.0 && zOut >= uTube.y && zOut <= uTube.z + 10.0) blocked = 1.0;
+      }
+    }
+    // Lit from the bulb in front, a little through the thin wood from behind; behind the stem only a glow.
+    float bulb = mix(max(toward, 0.0) + 0.22 * max(-toward, 0.0), 0.05, blocked) * fall;
+    bulb += 0.09 * 60000.0 / (dB * dB + 30000.0) * (1.0 - 0.7 * blocked); // light bounced round inside the shade
+    vec3 day = vCol.rgb * (0.36 + 0.55 * key + 0.15 * fill);
+    vec3 night = vCol.rgb * (0.04 + bulb * vec3(1.0, 0.76, 0.48));
+    o = vec4(mix(day, night, uGlow), 1.0);
+  }`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  glProg = gl.createProgram();
+  gl.attachShader(glProg, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(glProg, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(glProg);
+  glBuf = { pos: gl.createBuffer(), nrm: gl.createBuffer(), col: gl.createBuffer() };
+}
+
+/** Ear clipping for a simple polygon; returns index triples. */
+function triangulate(pts) {
+  const n = pts.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+  const idx = [...Array(n).keys()];
+  if (area < 0) idx.reverse();
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inTri = (p, a, b, c) => cross(a, b, p) > 1e-9 && cross(b, c, p) > 1e-9 && cross(c, a, p) > 1e-9;
+  const tris = [];
+  let i = 0, stall = 0;
+  while (idx.length > 3 && stall <= idx.length) {
+    const m = idx.length, ia = idx[(i + m - 1) % m], ib = idx[i % m], ic = idx[(i + 1) % m];
+    const A = pts[ia], B = pts[ib], C = pts[ic];
+    let ear = cross(A, B, C) > 1e-9;
+    if (ear) for (const j of idx) { if (j !== ia && j !== ib && j !== ic && inTri(pts[j], A, B, C)) { ear = false; break; } }
+    if (ear) { tris.push([ia, ib, ic]); idx.splice(i % m, 1); stall = 0; } else { i++; stall++; }
+    if (i >= idx.length) i = 0;
+  }
+  if (idx.length === 3) tris.push(idx);
+  return tris;
+}
+
+function buildMesh(R, st) {
+  const pos = [], nrm = [], col = [];
+  const push = (p, n, c) => { pos.push(p[0], p[1], p[2]); nrm.push(n[0], n[1], n[2]); col.push(c[0], c[1], c[2], c[3]); };
+  // A flat part: polygon in the plane O + x·U + y·W, thickness along Nn.
+  const extrude = (poly2, tris, O, U, W, Nn, th, c) => {
+    const P3 = (q, s) => [0, 1, 2].map((k) => O[k] + q[0] * U[k] + q[1] * W[k] + s * Nn[k]);
+    const h = th / 2, neg = Nn.map((x) => -x);
+    for (const [i, j, k] of tris) {
+      for (const x of [i, j, k]) push(P3(poly2[x], h), Nn, c);
+      for (const x of [i, k, j]) push(P3(poly2[x], -h), neg, c);
+    }
+    for (let i = 0; i < poly2.length; i++) {
+      const a = poly2[i], b = poly2[(i + 1) % poly2.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 1e-9) continue;
+      const e2 = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], e3 = [0, 1, 2].map((k) => e2[0] * U[k] + e2[1] * W[k]);
+      const a0 = P3(a, -h), a1 = P3(a, h), b0 = P3(b, -h), b1 = P3(b, h);
+      for (const p of [a0, b0, b1, a0, b1, a1]) push(p, e3, c);
+    }
+  };
+  const fan = (n) => Array.from({ length: n - 2 }, (_, i) => [0, i + 1, i + 2]);
+  const N = R.N, t = R.t, WOOD = [0.86, 0.7, 0.5, 0], RING = [0.8, 0.62, 0.42, 0], JIG = [0.45, 0.6, 0.92, 0];
+
+  const rib = ribPolygon(R, 3).filter((p, i, a) => i === 0 || len(sub(p, a[i - 1])) > 1e-6);
+  const ribTris = triangulate(rib);
+  for (let k = 0; k < N; k++) {
+    const th = (2 * Math.PI * k) / N;
+    extrude(rib, ribTris, [0, 0, 0], [Math.cos(th), Math.sin(th), 0], [0, 0, 1], [-Math.sin(th), Math.cos(th), 0], t, WOOD);
+  }
+  // A ring: an unbroken band, and fingers between the slots (on the side the slots open to).
+  const ringMesh = (z, Rband0, Rband1, Rslot0, Rslot1, w, c, fingers = true) => {
+    const seg = Math.max(96, 3 * N), O = [0, 0, z], U = [1, 0, 0], W = [0, 1, 0], Z = [0, 0, 1];
+    for (let j = 0; j < seg; j++) {
+      const a = (2 * Math.PI * j) / seg, b = (2 * Math.PI * (j + 1)) / seg;
+      const q = [[Rband0 * Math.cos(a), Rband0 * Math.sin(a)], [Rband0 * Math.cos(b), Rband0 * Math.sin(b)], [Rband1 * Math.cos(b), Rband1 * Math.sin(b)], [Rband1 * Math.cos(a), Rband1 * Math.sin(a)]];
+      extrude(q, fan(4), O, U, W, Z, t, c);
+    }
+    const hw = w / 2;
+    for (let k = 0; fingers && k < N; k++) {
+      const t0 = (2 * Math.PI * k) / N, t1 = (2 * Math.PI * (k + 1)) / N;
+      const at = (r, th, side) => { const x = Math.sqrt(Math.max(r * r - hw * hw, 0)); return [x * Math.cos(th) - side * hw * Math.sin(th), x * Math.sin(th) + side * hw * Math.cos(th)]; };
+      const f = [at(Rslot0, t0, 1), at(Rslot1, t0, 1)];
+      const a0 = Math.atan2(f[1][1], f[1][0]), e1 = at(Rslot1, t1, -1);
+      let a1 = Math.atan2(e1[1], e1[0]);
+      while (a1 < a0) a1 += 2 * Math.PI;
+      for (let s = 1; s < 6; s++) { const a = a0 + ((a1 - a0) * s) / 6; f.push([Rslot1 * Math.cos(a), Rslot1 * Math.sin(a)]); }
+      f.push(e1, at(Rslot0, t1, -1));
+      extrude(f, fan(f.length), O, U, W, Z, t, c);
+    }
+  };
+  for (const g of R.rings) ringMesh(g.z, g.Rin, g.rs, g.rs, g.Rout, t, RING, !g.plain);
+  for (const c of R.collars) ringMesh(c.z, c.Rin, c.Rout, 0, 0, 0, RING, false);
+  if (R.jig && st.showJig) ringMesh(R.jig.z, R.jig.Rj, R.jig.Ro, R.jig.Rj, R.jig.Rh, R.jig.w, JIG);
+
+  // Lamp holder above the top ring; the bulb's cap and glass below it.
+  const top = R.rings[R.rings.length - 1], b = R.bulb, seg = 32;
+  const disc = (r) => Array.from({ length: seg }, (_, j) => [r * Math.cos((2 * Math.PI * j) / seg), r * Math.sin((2 * Math.PI * j) / seg)]);
+  const cyl = (r, z0, z1, c) => extrude(disc(r), fan(seg), [0, 0, (z0 + z1) / 2], [1, 0, 0], [0, 1, 0], [0, 0, 1], z1 - z0, c);
+  const hz = top.z + t / 2;
+  cyl(Math.min(19, st.holeD / 2 + 3), hz, hz + 34, [0.32, 0.33, 0.36, 0]);
+  const cap = Math.min(22, b.len * 0.35), r = b.rho, gEnd = Math.min(b.zb0 + r, b.zb1 - cap);
+  cyl(0.75 * r, b.zb1 - cap, b.zb1, [0.62, 0.64, 0.68, 0]);
+  const GLASS = [0.98, 0.95, 0.86, 1];
+  if (b.zb1 - cap > gEnd) cyl(r, gEnd, b.zb1 - cap, GLASS);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < seg; j++) {
+    // The lower half sphere: polar angle from the equator down to the tip.
+    const sp = (u, w) => {
+      const th = (Math.PI / 2) * (1 + u / 6), ph = (2 * Math.PI * w) / seg;
+      const n = [Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph), Math.cos(th)];
+      return { p: [r * n[0], r * n[1], gEnd + r * n[2]], n };
+    };
+    const q = [sp(i, j), sp(i + 1, j), sp(i + 1, j + 1), sp(i, j + 1)];
+    for (const x of [q[0], q[1], q[2], q[0], q[2], q[3]]) push(x.p, x.n, GLASS);
+  }
+  return { pos: new Float32Array(pos), nrm: new Float32Array(nrm), col: new Float32Array(col) };
+}
+
+function uploadMesh(m) {
+  if (!gl) return;
+  for (const [k, size] of [["pos", 3], ["nrm", 3], ["col", 4]]) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, glBuf[k]);
+    gl.bufferData(gl.ARRAY_BUFFER, m[k], gl.STATIC_DRAW);
+  }
+  glCount = m.pos.length / 3;
+}
+
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm3 = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
+function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+}
+function lookAt(e, c, up) {
+  const z = norm3(sub3(e, c)), x = norm3(cross3(up, z)), y = cross3(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot3(x, e), -dot3(y, e), -dot3(z, e), 1];
+}
+function mul4(a, b) {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; }
+  return o;
+}
+
+let drawQueued = false;
+function draw3D() {
+  if (!gl || drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => {
+    drawQueued = false;
+    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    const glow = state.light ? 1 : 0;
+    if (glow) gl.clearColor(0.08, 0.07, 0.06, 1); else gl.clearColor(0.97, 0.97, 0.98, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (!glCount) return;
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(glProg);
+    const eye = add3(view.target, [view.dist * Math.cos(view.el) * Math.cos(view.az), view.dist * Math.cos(view.el) * Math.sin(view.az), view.dist * Math.sin(view.el)]);
+    const mvp = mul4(perspective(32 * DEG, w / Math.max(h, 1), 5, 20000), lookAt(eye, view.target, [0, 0, 1]));
+    gl.uniformMatrix4fv(gl.getUniformLocation(glProg, "uMVP"), false, new Float32Array(mvp));
+    gl.uniform3fv(gl.getUniformLocation(glProg, "uEye"), eye);
+    gl.uniform3fv(gl.getUniformLocation(glProg, "uBulb"), [0, 0, cur?.zBulb ?? 0]);
+    gl.uniform1f(gl.getUniformLocation(glProg, "uGlow"), glow);
+    gl.uniform3fv(gl.getUniformLocation(glProg, "uTube"), cur?.closed ? [cur.rIn(cur.zTop), cur.zClosed, cur.zTop] : [0, 0, 0]);
+    for (const [k, size, name] of [["pos", 3, "aPos"], ["nrm", 3, "aNrm"], ["col", 4, "aCol"]]) {
+      const loc = gl.getAttribLocation(glProg, name);
+      gl.bindBuffer(gl.ARRAY_BUFFER, glBuf[k]);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    }
+    gl.drawArrays(gl.TRIANGLES, 0, glCount);
+  });
+}
+const add3 = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+function resetView() {
+  if (!cur) return;
+  const H = cur.z1 - cur.z0, Rm = cur.rBelly || 150;
+  view.target = [0, 0, cur.z0 + H * 0.45];
+  view.dist = 2.4 * Math.max(H, 2 * Rm);
+  view.az = -60 * DEG; view.el = 18 * DEG;
+  draw3D();
+}
+let orbit = null;
+canvas.addEventListener("pointerdown", (e) => { orbit = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => {
+  if (!orbit) return;
+  view.az -= (e.clientX - orbit.x) * 0.008;
+  view.el = clamp(view.el + (e.clientY - orbit.y) * 0.008, -1.45, 1.45);
+  orbit = { x: e.clientX, y: e.clientY };
+  draw3D();
+});
+canvas.addEventListener("pointerup", () => { orbit = null; });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); view.dist = clamp(view.dist * Math.exp(e.deltaY * 0.001), 100, 8000); draw3D(); }, { passive: false });
+
+// ============================================================= panel, stats, sheets
+const syncers = [];
+function getK(o, k) { return k.split(".").reduce((a, x) => (a == null ? a : a[x]), o); }
+function setK(o, k, val) { const ks = k.split("."), last = ks.pop(); ks.reduce((a, x) => a[x], o)[last] = val; }
+document.querySelectorAll("[data-k]").forEach((inp) => {
+  const k = inp.dataset.k;
+  syncers.push(() => {
+    if (document.activeElement === inp) return;
+    const v = getK(state, k);
+    if (inp.type === "checkbox") inp.checked = !!v; else inp.value = v == null ? "" : v;
+  });
+  inp.addEventListener("input", () => {
+    if (inp.type === "checkbox") setK(state, k, inp.checked);
+    else if (inp.value === "" && inp.dataset.optional) setK(state, k, null);
+    else { const n = parseFloat(inp.value); if (!Number.isFinite(n)) return; setK(state, k, n); }
+    changed(); save();
+  });
+});
+
+function drawPresets() {
+  const box = document.getElementById("presets");
+  box.innerHTML = Object.entries(PRESETS).map(([id, p]) => {
+    const segs = buildProfile(p.points, p.stem), S = sample(segs, 12);
+    const zMax = S[S.length - 1].p[1], rMax = Math.max(...S.map((q) => q.p[0])), k = 36 / Math.max(zMax, 2 * rMax);
+    const right = S.map((q) => `${n3(20 + q.p[0] * k)},${n3(38 - q.p[1] * k)}`), left = S.map((q) => `${n3(20 - q.p[0] * k)},${n3(38 - q.p[1] * k)}`).reverse();
+    return `<button type="button" data-preset="${id}"><svg viewBox="0 0 40 40"><path d="M${right.join("L")}L${left.join("L")}Z"/></svg>${p.label}</button>`;
+  }).join("");
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-preset]");
+    if (!b) return;
+    const p = PRESETS[b.dataset.preset];
+    state.points = clone(p.points); state.stem = p.stem; state.rings = []; state.collars = [null]; state.jig.z = null;
+    closeStem();
+    changed(); save(); resetView();
+  });
+}
+
+function drawRingList() {
+  const box = document.getElementById("ringList");
+  box.innerHTML = state.rings.map((z, i) =>
+    `<div class="ring-row"><span>Ring ${i + 2} at</span><input type="number" step="1" value="${z}" data-ring="${i}"><small>mm</small><button type="button" title="Remove" data-del="${i}">×</button></div>`).join("");
+}
+document.getElementById("ringList").addEventListener("input", (e) => {
+  const i = e.target.dataset.ring, n = parseFloat(e.target.value);
+  if (i == null || !Number.isFinite(n)) return;
+  state.rings[+i] = n; changed(); save();
+});
+document.getElementById("ringList").addEventListener("click", (e) => {
+  const i = e.target.dataset.del;
+  if (i == null) return;
+  state.rings.splice(+i, 1); drawRingList(); changed(); save();
+});
+function drawCollarList() {
+  const box = document.getElementById("collarList");
+  box.innerHTML = state.collars.map((z, i) =>
+    `<div class="ring-row"><span>Collar ${i + 1} at</span><input type="number" step="1" value="${z == null ? "" : z}" placeholder="auto" title="Empty: it finds its own place. Type a height to fix it." data-collar="${i}"><small>mm</small><button type="button" title="Remove" data-cdel="${i}">×</button></div>`).join("");
+}
+document.getElementById("collarList").addEventListener("input", (e) => {
+  const i = e.target.dataset.collar;
+  if (i == null) return;
+  const n = parseFloat(e.target.value);
+  state.collars[+i] = Number.isFinite(n) ? n : null; changed(); save();
+});
+document.getElementById("collarList").addEventListener("click", (e) => {
+  const i = e.target.dataset.cdel;
+  if (i == null) return;
+  state.collars.splice(+i, 1); drawCollarList(); changed(); save();
+});
+document.getElementById("addCollar").addEventListener("click", () => {
+  if (!cur?.collars) return;
+  // Halfway between the highest collar and the top ring, or the stem's foot for the first.
+  const top = cur.rings ? cur.rings[cur.rings.length - 1].z : cur.zTop;
+  const hi = cur.collars.reduce((m, c) => Math.max(m, c.z), -Infinity);
+  state.collars.push(cur.collars.length ? Math.round((hi + top) / 2) : null);
+  drawCollarList(); changed(); save();
+});
+document.getElementById("addRing").addEventListener("click", () => {
+  if (!cur?.rings) return;
+  // In the middle of the longest stretch between two rings.
+  const zs = cur.rings.map((g) => g.z).sort((a, b) => a - b);
+  let best = 0;
+  for (let i = 1; i < zs.length; i++) if (zs[i] - zs[i - 1] > zs[best + 1] - zs[best]) best = i - 1;
+  state.rings.push(Math.round((zs[best] + zs[best + 1]) / 2));
+  drawRingList(); changed(); save();
+});
+document.getElementById("reset").addEventListener("click", () => { state = clone(DEFAULTS); closeStem(); drawRingList(); drawCollarList(); changed(); save(); resetView(); });
+document.getElementById("closeStem").addEventListener("click", () => { closeStem(); changed(); save(); });
+const toggles = [["tLight", "light"], ["tJig", "showJig"]];
+for (const [id, key] of toggles) document.getElementById(id).addEventListener("click", () => { state[key] = !state[key]; changed(); save(); });
+document.getElementById("tView").addEventListener("click", resetView);
+
+function drawStats() {
+  const R = cur, box = document.getElementById("stats"), msgs = document.getElementById("msgs");
+  const all = [...R.errs.map((m) => ["err", m]), ...R.warns.map((m) => ["warn", m]), ...(lay ? lay.warns.map((m) => ["warn", m]) : []), ...R.notes.map((m) => ["note", m])];
+  msgs.innerHTML = all.map(([k, m]) => `<div class="msg ${k}">${m}</div>`).join("");
+  document.getElementById("ribInfo").textContent = R.v
+    ? `${fmt(R.wMin)} to ${fmt(R.wMax)} mm wide after the kerf. The outline turns through ${fmt(R.span, 0)}°; ribs repeat every ${fmt(R.vl, 2)} mm on the sheet.`
+    : "";
+  const status = document.getElementById("stemStatus"), close = document.getElementById("closeStem");
+  if (R.v && R.closeN != null) {
+    status.className = R.closed && !R.collide ? "status ok" : "status leak";
+    const most = !R.closed && R.N >= R.closeN;
+    status.textContent = R.collide
+      ? `Too many ribs: they press into each other ${fmt(R.zNarrow, 0)} mm up.`
+      : R.closed
+      ? "The stem is closed: its ribs touch, so no direct light gets out sideways."
+      : most
+        ? `Light gets out between the ribs of the stem (${fmt(R.stemGap)} mm apart), and more ribs would collide ${fmt(R.zNarrow, 0)} mm up, where the shade is narrower than its stem.`
+        : `Light gets out between the ribs of the stem: they stand ${fmt(R.stemGap)} mm apart at their inside edge.`;
+    close.disabled = R.N === R.closeN;
+    close.textContent = R.collide ? `Close the stem: ${R.closeN} ribs` : most ? (R.N === R.closeN ? "As many ribs as fit" : `${R.closeN} ribs: as many as fit`) : R.N === R.closeN ? "Stem closed" : R.closed ? `${R.closeN} ribs, the fewest that close it` : `Close the stem: ${R.closeN} ribs`;
+  } else status.textContent = "";
+  const jz = document.getElementById("jigZ");
+  jz.placeholder = R.jig ? fmt(R.jig.z, 0) : "auto";
+  jz.title = "Empty: it finds its own place. Type a height to fix it.";
+  if (!R.ok || !lay) { box.innerHTML = ""; return; }
+  const L = lay.parts && ribLengths(R, lay.parts);
+  const nested = lay.sheets.reduce((s, sh) => s + sh.items.filter((i) => i.kind === "ribs").reduce((t, it) => t + it.cuts.reduce((u, c) => u + pathLength(c.cmds), 0), 0), 0);
+  const discs = lay.sheets.reduce((s, sh) => s + sh.items.filter((i) => i.kind === "disc").reduce((t, it) => t + it.cuts.reduce((u, c) => u + pathLength(c.cmds), 0), 0), 0);
+  const alone = L.one * R.N, saved = 1 - nested / alone;
+  const min = (mm) => mm / Math.max(state.speed, 0.1) / 60;
+  const s = lay.sheets.length;
+  box.innerHTML = [
+    `<div class="stat"><span>Shade</span><b>Ø ${fmt(2 * R.rBelly, 0)} × ${fmt(R.zTop - R.zBot, 0)} mm</b><span>${R.N} ribs, ${fmt(L.outer, 0)} mm long</span></div>`,
+    `<div class="stat"><span>Cutting the ribs</span><b>${fmt(nested / 1000, 2)} m</b><span>one by one: ${fmt(alone / 1000, 2)} m · <span class="good">${fmt(100 * saved, 0)}% less</span></span></div>`,
+    `<div class="stat"><span>All cuts</span><b>${fmt((nested + discs) / 1000, 2)} m</b><span>about ${fmt(min(nested + discs), 0)} min at ${state.speed} mm/s (${fmt(min(alone + discs) - min(nested + discs), 0)} min saved)</span></div>`,
+    `<div class="stat"><span>Light</span><b>${R.closed ? "Stem closed" : "Stem open"}</b><span>${R.closed ? (R.cutoff >= 0 ? `direct light only goes down, ${fmt(R.cutoff, 0)}° or steeper` : "but the bulb hangs below it") : `light gets out of the stem`}</span></div>`,
+    `<div class="stat"><span>Material</span><b>${s} sheet${s > 1 ? "s" : ""}</b><span>${state.sheet.w} × ${state.sheet.h} mm, ${state.thickness} mm thick</span></div>`,
+  ].join("");
+}
+
+function drawSheets() {
+  const box = document.getElementById("sheets");
+  if (!lay) { box.innerHTML = ""; return; }
+  const maxW = Math.max(320, (box.clientWidth || 900) - 30);
+  box.innerHTML = lay.sheets.map((s, i) => {
+    const w = Math.min(maxW, s.W * 0.9);
+    return `<div class="sheet"><header><span>Sheet ${i + 1} · ${fmt(s.W, 0)} × ${fmt(s.H, 0)} mm</span><button class="small" type="button" data-dl="${i}">Download SVG</button></header>` +
+      sheetSVG(s, false).replace("<svg ", `<svg style="width:${n3(w)}px;height:${n3((w * s.H) / s.W)}px" `) + "</div>";
+  }).join("");
+}
+document.getElementById("sheets").addEventListener("click", (e) => {
+  const i = e.target.dataset.dl;
+  if (i == null || !lay) return;
+  const blob = new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n` + sheetSVG(lay.sheets[+i], true)], { type: "image/svg+xml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `lampshade-sheet-${+i + 1}.svg`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+// ============================================================= update loop
+let queued = false, saveTimer = 0;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => localStorage.setItem(STORE, JSON.stringify(state)), 200); }
+function changed() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(update);
+}
+function update() {
+  queued = false;
+  cur = compute(state);
+  lay = cur.ok ? layout(cur, state) : null;
+  for (const s of syncers) s();
+  if (document.getElementById("ringList").children.length !== state.rings.length) drawRingList();
+  for (const inp of document.querySelectorAll("#ringList input[data-ring]")) if (document.activeElement !== inp) inp.value = state.rings[+inp.dataset.ring];
+  if (document.getElementById("collarList").children.length !== state.collars.length) drawCollarList();
+  for (const inp of document.querySelectorAll("#collarList input[data-collar]")) {
+    if (document.activeElement === inp) continue;
+    const z = state.collars[+inp.dataset.collar], c = cur.collars && cur.collars[+inp.dataset.collar];
+    inp.value = z == null ? "" : z;
+    inp.placeholder = c ? fmt(c.z, 0) : "auto";
+  }
+  document.getElementById("tLight").classList.toggle("on", !!state.light);
+  document.getElementById("tJig").classList.toggle("on", !!state.showJig);
+  drawSide();
+  drawStats();
+  drawSheets();
+  if (gl) { uploadMesh(cur.v && cur.rings ? buildMesh(cur, state) : { pos: new Float32Array(0), nrm: new Float32Array(0), col: new Float32Array(0) }); draw3D(); }
+}
+
+initGL();
+drawPresets();
+drawRingList();
+drawCollarList();
+new ResizeObserver(() => { if (cur) { drawSide(); draw3D(); } }).observe(document.querySelector(".views"));
+update();
+resetView();
+// For checks from the console or a test script.
+window.lamp = { get state() { return state; }, get design() { return cur; }, get sheets() { return lay; }, compute, layout, ribPolygon, sheetSVG, PRESETS, view, draw3D };
+</script>
+</body>
+</html>
