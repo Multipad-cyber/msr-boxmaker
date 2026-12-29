@@ -14,6 +14,8 @@ Design finger-jointed laser-cut boxes in 3D and export cut files. MIT licensed.
 - **AI assistants:** the page carries a guide (`apps/web/src/llms.md`, also served as `llms.txt`) that tells a language model how to build a box, by a plain JSON link or through `window.boxmaker`.
 - **Autosave & sharing:** the design is kept in the browser; "Copy link" creates a link that opens it anywhere.
 
+## try it here: https://makerspace-reinach.ch/boxmaker/
+
 ## Development
 
 ```sh
